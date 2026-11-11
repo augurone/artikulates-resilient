@@ -73,5 +73,4 @@ are not current exports. The installed `resilient-inspect` command explains a
 selected source location through the current session; see the
 [diagnostic guide](../guide/diagnostic-explanations.md#current-inspection-boundaries).
 Use [rule pages](../rules/) for
-policy and functional coverage and the [feature review](../engineering/feature-review.md)
-for migration gaps. No current API needs the predecessor or archived records.
+policy and functional coverage. No current API needs the predecessor or archived records.

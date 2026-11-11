@@ -2,6 +2,8 @@ import { append } from '../collections.js';
 import { patternChildren } from '../estree-patterns.js';
 import { propertyName } from '../estree-properties.js';
 import { traverse } from '../traversal.js';
+import { getBinding } from './support/lexical-binding.js';
+import { getObject } from './support/object.js';
 import { createReporter } from './support/reporter.js';
 
 const MUTATING_METHODS = new Set([
@@ -20,20 +22,31 @@ const MUTATING_METHODS = new Set([
     'unshift'
 ]);
 
-const getRootName = (node) => {
-    const names = [];
+const getRoot = (node) => {
+    const roots = [];
 
-    traverse(node, { enter: ({ type = '', object = {}, expression = {}, name = '' } = {}) => {
+    traverse(node, { enter: (entry = {}) => {
+        const { type = '', object = {}, expression = {} } = entry;
+
         if (type === 'ChainExpression') return [expression];
 
         if (type === 'MemberExpression') return [object];
 
-        if (type === 'Identifier') append(names, name);
+        if (type === 'Identifier') append(roots, entry);
 
         return [];
     } });
 
-    return names.at(0) || '';
+    const [root = {}] = roots;
+
+    return root;
+};
+
+// A parameter exception names a parameter binding; same-spelled locals and globals stay ordinary roots.
+const isParameter = ({ sourceCode = {}, root = {} } = {}) => {
+    const { defs = [] } = getObject(getBinding({ sourceCode, node: root }));
+
+    return defs.some(({ type = '' } = {}) => type === 'Parameter');
 };
 
 const memberProperty = ({ type = '', computed = false, property = {} } = {}) => {
@@ -70,17 +83,18 @@ const getMutation = ({ type = '', argument = {}, callee = {}, tag = {}, argument
     return MUTATING_METHODS.has(method) ? { target: member, property } : {};
 };
 
-const isIgnored = ({ name = '', property: { known = false, name: key = '' } = {}, options = {} } = {}) => {
+const isIgnored = ({ sourceCode = {}, root = {}, property: { known = false, name: key = '' } = {}, options = {} } = {}) => {
     const {
         ignoredParameters = [],
         ignoredBindings = [],
         ignoredProperties = []
     } = options;
+    const { name = '' } = root;
 
     return (
         (Boolean(name) && (
-            ignoredParameters.includes(name) ||
-            ignoredBindings.includes(name)
+            ignoredBindings.includes(name) ||
+            (ignoredParameters.includes(name) && isParameter({ sourceCode, root }))
         )) ||
         (known && ignoredProperties.includes(key))
     );
@@ -121,7 +135,7 @@ export default {
         }
     },
     create(context = {}) {
-        const { options: [options = {}] = [] } = context;
+        const { options: [options = {}] = [], sourceCode = {} } = context;
         const report = createReporter(context);
 
         const reportTarget = ({ node = {}, target = {}, property = {} } = {}) => {
@@ -129,9 +143,10 @@ export default {
 
             if (!targetType) return;
 
-            const name = getRootName(target);
+            const root = getRoot(target);
+            const { name = '' } = root;
 
-            if (isIgnored({ name, property, options })) return;
+            if (isIgnored({ sourceCode, root, property, options })) return;
 
             report({
                 node,

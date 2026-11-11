@@ -5,7 +5,7 @@ Its implementation uses syntax and lexical ownership.
 
 The current supported behavior and boundary cases are verified by:
 
-- [promise-ownership.test.js](../../tests/promise-ownership.test.js)
+- [promise-contracts-public.test.js](../../tests/promise-contracts-public.test.js)
 - [rule-canary.test.js](../../tests/rule-canary.test.js)
 
 [Language policy](../reference/policy.md) remains normative. Unsupported analysis

@@ -4,7 +4,7 @@ Executable source establishes evidence; signatures, defaults and operations
 express independently owned requirements. Resilient compares them within its
 supported analysis boundary. Grammar and policy also select permitted forms.
 Read the [language references](../reference/README.md) for requirements and the
-[feature review](../engineering/feature-review.md) for current support limits.
+[rule pages](../rules/) for current support limits.
 
 ## Do defaults validate data?
 

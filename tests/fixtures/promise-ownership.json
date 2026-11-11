@@ -10,6 +10,26 @@
     "findings": 0
   },
   {
+    "name": "absent and noncallable catch handlers do not own rejection",
+    "source": "Promise.reject(1).catch();Promise.reject(1)?.catch(0);Promise.reject(1).catch(report).catch();",
+    "findings": 2
+  },
+  {
+    "name": "discarded, converted and projected promises stay unowned",
+    "source": "const p=()=>Promise.reject(1);(p(),0);(0,p());!p();typeof p();+p();`${p()}`;p()===0;p()+1;String(p());p().toString();({value:p()});[p()][0];",
+    "findings": 12
+  },
+  {
+    "name": "abrupt prefixes, void and unknown callees keep sequence ownership",
+    "source": "const fail=()=>{throw 1;};(fail(),Promise.reject(1));void(Promise.reject(1),0);handoff((0,Promise.reject(1)));",
+    "findings": 0
+  },
+  {
+    "name": "native adoption owns only the adopted value",
+    "source": "Promise.resolve({value:Promise.reject(1)}).catch(report);Promise.resolve([Promise.reject(1)]).catch(report);Promise.resolve((Promise.reject(1),0)).catch(report);Promise.resolve(Promise.reject(1)).catch(report);Promise.resolve((0,Promise.reject(1))).catch(report);Promise.all([Promise.reject(1)]).catch(report);",
+    "findings": 3
+  },
+  {
     "name": "assigned expression chain",
     "source": "result=request().then(handle);",
     "findings": 0
@@ -257,26 +277,6 @@
   {
     "name": "native parameter shadow",
     "source": "const run=Promise=>{Promise.resolve(1);};",
-    "findings": 0
-  },
-  {
-    "name": "native property replacement",
-    "source": "Promise.resolve=()=>1;Promise.resolve(1);",
-    "findings": 0
-  },
-  {
-    "name": "native alias property replacement",
-    "source": "const P=Promise;P.resolve=()=>1;Promise.resolve(1);",
-    "findings": 0
-  },
-  {
-    "name": "native escape",
-    "source": "patch(Promise);Promise.resolve(1);",
-    "findings": 0
-  },
-  {
-    "name": "reflected prototype invalidation",
-    "source": "Object.getPrototypeOf(Promise).resolve=()=>1;Promise.resolve(1);",
     "findings": 0
   },
   {

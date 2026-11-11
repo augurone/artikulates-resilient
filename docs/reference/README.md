@@ -6,6 +6,19 @@ remain the normative dialect. The [agreement map](AGREEMENT_MAP.md) connects
 their questions to the supporting references and current implementation.
 Requirements and proof obligations do not imply complete analyzer coverage.
 
+## Current package notes
+
+For TypeScript project setup, use the [lowering guide](../guide/typescript-project-lowering.md).
+The [TypeScript boundary](typescript.md) summarizes compiler acquisition and
+emitted JavaScript policy.
+
+The recommended preset includes
+[no-falsifiable-property-key](../rules/no-falsifiable-property-key.md).
+Its rule page defines the policy extension missing from the frozen P-01 map;
+the omission is in that map, not in rule implementation or enforcement.
+
+## Reference navigation
+
 | Question | Reference |
 | --- | --- |
 | What are agreement, defaults, operational families and normal-return laws? | [Generic algebra and ECMAScript realization](resilient-algebra-invariants-generic.md) |
@@ -24,8 +37,7 @@ Original references are preserved as historical records; current references
 remove retired APIs and distinguish language obligations from supported paths.
 
 Use the [engineering guides](../engineering/README.md) for actual ownership and
-verification, [rule pages](../rules/) for policy and functional test owners, and
-the [feature review](../engineering/feature-review.md) for known gaps. The
+verification and [rule pages](../rules/) for policy and functional test owners. The
 [migration playbook](../guide/migration-playbook.md) and
 [diagnostic guide](../guide/diagnostic-explanations.md) apply these requirements
 to consumer code. No active reference requires another checkout or the archive.

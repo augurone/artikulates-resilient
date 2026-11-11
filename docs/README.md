@@ -10,7 +10,6 @@ and public entry points.
 | Start a consumer lowering workflow | [Project lowering guide](guide/typescript-project-lowering.md) |
 | Develop, verify and check package delivery | [Engineering guide](engineering/README.md) |
 | Use repository-only lint options and autofixes | [Repository lint commands](engineering/README.md#repository-lint-command-usage) |
-| Review capabilities retained or missing from the predecessor | [Feature review](engineering/feature-review.md) |
 | Understand the dialect and its exceptions | [Language references](reference/README.md), [rule pages](rules/) |
 | Write code within the dialect | [Writing guidance and current owners](ai/README.md), [migration playbook](guide/migration-playbook.md) |
 | Understand and repair a finding | [Diagnostic explanations](guide/diagnostic-explanations.md) |

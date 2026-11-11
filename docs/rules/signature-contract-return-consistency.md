@@ -5,9 +5,8 @@ Its implementation uses the shared analyzer and source-owned evidence.
 
 The current supported behavior and boundary cases are verified by:
 
-- [calls-completions.test.js](../../tests/calls-completions.test.js)
-- [callback-revisions.test.js](../../tests/callback-revisions.test.js)
-- [predicate-modules.test.js](../../tests/predicate-modules.test.js)
+- [completion-contracts.test.js](../../tests/completion-contracts.test.js)
+- [signature-policy.test.js](../../tests/signature-policy.test.js)
 - [rule-canary.test.js](../../tests/rule-canary.test.js)
 
 [Language policy](../reference/policy.md) remains normative. Unsupported analysis
