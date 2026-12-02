@@ -5,12 +5,35 @@ separate JavaScript output tree. Keep the original TypeScript source, tsconfig,
 normal typecheck and existing application tests. TypeScript 6.0.3 is included
 in this package; the current build is private and not a release claim.
 
-Use the packaged JavaScript configuration for generated-code linting:
+The lowerer creates a TypeScript Program and emits Resilient JavaScript.
+Requested lint reporting and fixing use the JavaScript output; this workflow
+does not require a TypeScript ESLint parser.
+
+Use an existing JavaScript ESLint configuration with Resilient rules, or the
+packaged configuration:
 
 ```javascript
 import production from 'eslint-plugin-resilient/production';
 export default production();
 ```
+
+If that configuration supplies a resolver through `resilient.imports(...)`
+or `production({ aliases: ... })`, the lowerer can reuse it for source imports.
+An optional `resilient.project.json` beside the selected tsconfig selects it:
+
+```json
+{
+    "schemaVersion": 2,
+    "resolution": {
+        "eslintConfig": "./eslint.config.js"
+    }
+}
+```
+
+`resolution.eslintConfig` supplies source resolution; `--resolver-config` can
+override that selection. The separate `--eslint-config` option below selects
+policy for emitted JavaScript. `--fix` applies available JavaScript fixes after
+lowering; it does not enable the TypeScript transformation.
 
 From the consumer project root:
 
@@ -24,6 +47,8 @@ npx resilient-lower --project . --outDir ./dist/resilient \
 `--inspect` resolves the plan without publication. Pass an exact tsconfig when a
 directory has ambiguous workspace configurations. Repeat `--emit 'src/entry.ts'`
 to select roots; the supported runtime dependency closure is included.
+The package's default lowering compiler options are available through
+`"extends": "eslint-plugin-resilient/typescript/config"` in a tsconfig.
 
 The [engineering guide](../engineering/typescript.md) is the maintained source
 for compiler/module modes, selection, aliases, provider boundaries, runtime
@@ -52,8 +77,7 @@ an explicitly selected Node-test or consumer-installed Vitest suite. Configure
 selected provider hook. The [test connection guide](../engineering/typescript.md#run-an-existing-test-suite-against-emitted-output)
 defines separate test directories, variant routing, actual case/load evidence,
 timeouts and unsupported mount settings. Existing tests remain unchanged.
-There are no public `--verify` or `--resume` campaigns. Direct TS/TSX ESLint
-integration remains outside scope; successful lowering does not establish it.
+There are no public `--verify` or `--resume` campaigns.
 
 The [lowering contracts](../reference/typescript-lowering-algebra.md) and
 [pattern taxonomy](../reference/typescript-lowering-patterns.md) explain the

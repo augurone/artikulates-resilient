@@ -30,6 +30,5 @@ exercise the new implementation. There is no independent legacy checker or
 historical corpus campaign in the active gate. Preserve behavior assertions and
 fixture identities; changes need an explicit source counterexample and review.
 TypeScript acquisition and lowering follow the [TypeScript guide](../engineering/typescript.md).
-The [feature review](../engineering/feature-review.md) records known product
-gaps; [verification guidance](../engineering/README.md) defines acceptance.
+[Verification guidance](../engineering/README.md) defines acceptance.
 Archived engineering records are removable history, not active instructions.

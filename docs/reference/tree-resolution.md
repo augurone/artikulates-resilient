@@ -60,7 +60,7 @@ not copy that root's unrelated diagnostics into the result.
 
 Direct analyzer callers can provide `roots: [{ filename, source }]` to
 `createAnalysis` or `createProgramAnalysis`. A session's frozen `files` list
-records the distinct acquired filenames. [Configured-root behavior](../../tests/configured-roots.test.js)
+records the distinct acquired filenames. [Configured-root behavior](../../tests/module-contracts-public.test.js)
 exercises real cross-file calls, inactive controls, cycles and edits.
 
 ## Parser and source ownership

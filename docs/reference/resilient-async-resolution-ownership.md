@@ -93,9 +93,9 @@ must not become a proved native promise or a fabricated successful outcome.
 ## Current support and verification
 
 The JavaScript analyzer's supported completion owner and promise ownership rules
-share source evidence. [Async completion tests](../../tests/async-completion.test.js)
+share source evidence. [Async completion tests](../../tests/promise-contracts-public.test.js)
 compare the supported catch/finally behavior with native execution;
-[ownership tests](../../tests/promise-ownership.test.js) exercise rule behavior and
+[ownership tests](../../tests/promise-contracts-public.test.js) exercise rule behavior and
 retained failure boundaries. These establish their covered forms, not arbitrary
 async program equivalence.
 

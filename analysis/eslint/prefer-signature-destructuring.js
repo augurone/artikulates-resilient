@@ -1,5 +1,21 @@
 import { createAnalysisListener } from './support/analysis.js';
 
+// Authored directives keep their own scope (Policy P-03). Relocation is withheld
+// when a line directive governs either span, or a block directive changes state
+// between the signature and the declaration. The host parses directives once per file.
+const governed = (sourceCode, { parameter = [], declaration = [] }) => {
+    const lines = [parameter, declaration].map(([start = -1, end = -1] = []) => [start, end].map(index => sourceCode.getLocFromIndex(index).line));
+    const { directives = [] } = sourceCode.getDisableDirectives();
+
+    return directives.some(({ type = '', node: { range: [start = -1] = [], loc: { start: { line: first = 0 } = {}, end: { line: last = 0 } = {} } = {} } = {} } = {}) => {
+        const { [type]: line = 0 } = { 'disable-line': first, 'disable-next-line': last + 1 };
+
+        if (!line) return start >= parameter.at(0) && start < declaration.at(1);
+
+        return lines.some(([from = 0, to = 0] = []) => line >= from && line <= to);
+    });
+};
+
 // The analyzer owns placement and relocation evidence. The host only copies
 // authored text, preserves comments, and supplies the parser's arrow parentheses.
 const suggestion = (sourceCode, { parameter: { range: parameter = [] } = {}, pattern: { range: pattern = [] } = {}, declaration: { range: declaration = [] } = {},
@@ -8,7 +24,7 @@ const suggestion = (sourceCode, { parameter: { range: parameter = [] } = {}, pat
         !(start >= pattern.at(0) && end <= pattern.at(1))
     ));
 
-    if (outsidePattern) return [];
+    if (outsidePattern || governed(sourceCode, { parameter, declaration })) return [];
 
     const text = sourceCode.getText();
     const written = text.slice(...pattern);

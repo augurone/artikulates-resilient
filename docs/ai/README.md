@@ -24,5 +24,5 @@ locations. Use these current owners when locating a proven mechanism:
 
 This mapping leaves the frozen requirements intact. It does not authorize
 restoring retired analysis or importing another checkout. Historical documents
-and essays do not establish feature coverage. Check the [feature review](../engineering/feature-review.md)
+and essays do not establish feature coverage. Check the [engineering guides](../engineering/README.md)
 before assuming an old command, parser route or proof API exists.

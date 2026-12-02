@@ -12,6 +12,8 @@ const evidenceRecords = new WeakMap();
 const contexts = new WeakMap();
 const nodeOwners = new WeakMap();
 
+export const familyFacet = Object.freeze({ kind: 'family', key: 'family' });
+
 export const sourceOf = (owner) => {
     const source = sources.get(owner);
 
@@ -84,7 +86,7 @@ export const reference = ({ owner = false, projection = 'complete' } = {}) => {
 
 // An adapter owns these evaluated field sources. Their identities are shared,
 // not encoded as invented syntax or expanded into copied descendant records.
-export const record = ({ fields = [], open = false } = {}) => {
+export const record = ({ fields = [], open = false, source = false, base = false, excluded = [], retire = false } = {}) => {
     if (!Array.isArray(fields) || typeof open !== 'boolean') throw new TypeError('Expected record fields and an explicit openness flag');
 
     const entries = Array.from(fields, ({ name = false, owner = false } = {}) => {
@@ -95,7 +97,19 @@ export const record = ({ fields = [], open = false } = {}) => {
         return [name, owner];
     });
 
-    return evidenceFor({ kind: 'record', fields: new Map(entries), open });
+    [source, base].filter(Boolean).forEach(sourceOf);
+
+    if (!Array.isArray(excluded) || typeof retire !== 'boolean') {
+        throw new TypeError('Expected record exclusions and a field ownership flag');
+    }
+
+    const exclusions = Array.from(excluded, (name) => {
+        if (typeof name !== 'string') throw new TypeError('Expected a record exclusion name');
+
+        return name;
+    });
+
+    return evidenceFor({ kind: 'record', fields: new Map(entries), open, source, base, excluded: new Set(exclusions), retire });
 };
 
 // These are source results belonging to one producer agreement, not a permissive
@@ -177,13 +191,31 @@ export const ownNode = ({ node = false, context = false, reason = 'Unresolved fi
 };
 
 export const plan = ({ owner = false, facet = {} } = {}) => {
-    const { kind: facetKind = '' } = facet;
+    const { kind: facetKind = '', copy = false } = facet;
     const source = sourceOf(owner);
     const { evidence = false } = source;
     const { kind = '', owner: target = false, owners = [], node = {}, context = false, projection = 'complete' } = evidenceOf(evidence);
     const { type = '' } = node;
+
+    // A family-only copy source needs just its target's family premise to rule
+    // out own enumerable writers; retired fields stay withdrawn.
+    if (kind === 'reference' && projection === 'family' && facetKind === 'field' && copy) {
+        return { owner, facet, source, dependencies: [{ owner: target, facet: familyFacet }] };
+    }
+
     const references = kind === 'reference' && (projection !== 'family' || facetKind === 'family') ? [target] : owners;
     const dependencies = references.map(dependency => ({ owner: dependency, facet }));
+
+    if (kind === 'record' && facetKind === 'field') {
+        const { fields = new Map(), excluded = new Set(), source: copied = false, base = false } = evidenceOf(evidence);
+        const { name = '', key = '', copy = false } = facet;
+        const inputs = fields.has(name) || excluded.has(name) ? [] : [copied, base].filter(Boolean);
+        // A record composes own enumerable writers, not inherited property
+        // lookup. Retain that facet through producer joins and aliases.
+        const copyFacet = copy ? facet : { ...facet, key: `copy:${key}`, copy: true };
+
+        return { owner, facet, source, dependencies: inputs.map(owner => ({ owner, facet: copyFacet })) };
+    }
 
     // A context can supply missing source facts, never widen a projection's
     // declared evidence boundary through an identifier dependency.

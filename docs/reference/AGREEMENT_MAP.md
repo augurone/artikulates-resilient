@@ -39,6 +39,5 @@ Neither a passing corpus nor a historical acceptance record changes the language
    State work/storage bounds when sharing or retaining analysis work changes.
 
 The [engineering guides](../engineering/README.md) describe current ownership
-and acceptance. The [feature review](../engineering/feature-review.md) records
-missing surfaces. Essays supply design rationale; historical plans supply
+and acceptance. Essays supply design rationale; historical plans supply
 context. They do not create additional APIs, product support or test gates.
